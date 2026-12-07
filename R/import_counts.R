@@ -1,70 +1,23 @@
-# Load and check the data
-counts_file = "C:/Users/sands/OneDrive/Documents/Bioinformatics/Software_developmen_course/Seminar/E-MTAB-2523.counts.txt"
-counts =read.table(counts_file, header =TRUE, sep = "\t", check.names = FALSE )
-head(counts[, 1:4])
-sample_table = read.table(sample_file, header = TRUE, sep = "\t", check.names = FALSE)
+#' Import RNA-seq counts and sample information
+#'
+#' @param counts_file Path to a tab-separated file with gene identifiers
+#'   in the first column and one count column per sample.
+#' @param sample_file Path to a tab-separated sample table with a
+#'   column named sample, in the same order as the count columns.
+#' @return A list with two tables named counts and sample_table.
+#' @export
+import_counts = function(counts_file, sample_file) {
+  counts = utils::read.delim(counts_file, check.names = FALSE)
+  sample_table = utils::read.delim(sample_file, check.names = FALSE)
 
-head(sample_table[, 1:4])
+  if (!"sample" %in% names(sample_table)) {
+    stop("The sample table needs a column named 'sample'.")
+  }
 
-# Match count columns to samples
-count_samples =colnames(counts)[-1]
-head(count_samples)
+  count_samples = colnames(counts)[-1]
+  if (!identical(count_samples, as.character(sample_table$sample))) {
+    stop("The sample IDs must match the count columns in the same order.")
+  }
 
-# Create DGEList object
-count_matrix = as.matrix(counts[, -1])
-edg_data = edgeR::DGEList(counts = count_matrix,
-                          genes = counts ["Gene"],
-                          group =sample_table$disease)
-
-# Filter
-keep = edgeR::filterByExpr(edg_data)
-table(keep)
-
-data_filter = edg_data[keep, , keep.lib.sizes =FALSE]
-nrow(data_filter)
-
-# Normalize samples
-data_filter = edgeR::normLibSizes(data_filter, method = "TMM")
-
-# View the library sizes and normalization factors
-data_filter$samples
-
-# Check the patient pairing
-with(sample_table, table(individual, disease))
-
-sample_table$individual = factor(sample_table$individual)
-sample_table$disease = factor(sample_table$disease, levels = c("normal", "carcinoma"))
-
-design = model.matrix(~ individual + disease, data = sample_table)
-colnames(design)
-
-# Estimate gene dispersion
-data_filter = edgeR::estimateDisp(data_filter, design)
-
-# Fit the model for each gene
-fit = edgeR::glmQLFit(data_filter, design)
-
-# Test carcinoma versus normal, accounting for the patient
-test = edgeR::glmQLFTest(fit, coef = "diseasecarcinoma")
-
-# View the 10 top-ranked genes
-edgeR::topTags(test, n = 10)
-
-# Extract and Filter Significant Genes (DEGs)
-all_results = edgeR::topTags(test, n = Inf)$table
-degs = subset(all_results, FDR < 0.05 & abs (logFC) >= 1)
-nrow(degs)           #Total DEGs
-sum(degs$logFC > 0)  #Higher in carcinoma
-sum(degs$logFC < 0)  #Lower in carcinoma
-
-# Export the results to Excel
-output_file = "E-MTAB-2523_edgeR_results.xlsx"
-
-openxlsx::write.xlsx(
-  list(DEGs = degs, All_tested = all_results),
-  file = output_file,
-  rowNames = FALSE
-)
-
-normalizePath(output_file)
-
+  return(list(counts = counts, sample_table = sample_table))
+}
