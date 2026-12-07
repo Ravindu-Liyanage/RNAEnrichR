@@ -83,3 +83,75 @@ The workbook is saved in the current working directory. Run `getwd()`
 to see the folder. The `DEGs` sheet contains the 2,004 selected genes.
 The `All_tested` sheet contains all 14,133 tested genes and provides
 the background gene list for enrichment analysis.
+
+## Run the enrichment analysis
+
+Test whether the DEGs are over-represented in Gene Ontology (GO) terms and
+KEGG pathways. Use all tested genes as the background, so that only genes
+that could have been detected are compared.
+
+```{r enrichment, eval=FALSE}
+res = run_enrichment(
+  genes    = results$DEGs$Gene,
+  universe = results$All_tested$Gene,
+  ont      = "BP",
+  pvalue_cutoff = 0.05
+)
+
+head(as.data.frame(res$go))
+head(as.data.frame(res$kegg))
+```
+
+The function returns a list with two elements: `go` (GO Biological Process)
+and `kegg` (KEGG pathways). Both are `enrichResult` objects. Gene symbols are
+converted to Entrez IDs for KEGG. A warning that some symbols could not be
+mapped is expected. For this dataset about 8% of DEGs and 9% of background
+genes have no Entrez ID. Terms are kept when the Benjamini-Hochberg adjusted
+p-value is below `pvalue_cutoff`. KEGG needs an internet connection.
+
+## Visualize the results
+
+Dot plot of the top GO terms. Dot size shows the number of DEGs in a term,
+and colour shows the adjusted p-value.
+
+```{r dotplot, eval=FALSE}
+enrichplot::dotplot(res$go, showCategory = 15)
+```
+
+The gene-concept network shows which genes link the top terms.
+
+```{r cnetplot, eval=FALSE}
+enrichplot::cnetplot(res$go, showCategory = 5)
+```
+
+The tree plot groups similar terms. It needs a term similarity matrix first.
+
+```{r treeplot, eval=FALSE}
+res_sim = enrichplot::pairwise_termsim(res$go)
+enrichplot::treeplot(res_sim, showCategory = 20)
+```
+
+To save a plot, assign it to an object and use `ggplot2::ggsave()`:
+
+```{r save-plot, eval=FALSE}
+p = enrichplot::dotplot(res$go, showCategory = 15)
+ggplot2::ggsave("GO_dotplot.png", p, width = 9, height = 7, dpi = 300)
+```
+
+## Export the enrichment tables
+
+```{r export-enrichment, eval=FALSE}
+export_enrichment(res, "E-MTAB-2523_enrichment_results.xlsx")
+```
+
+The workbook is saved in the current working directory. It has one sheet
+for the GO results and one for the KEGG results.
+
+## Interpreting the results
+
+For this dataset, the top GO terms are broad: G protein-coupled receptor
+signalling, synaptic and nervous system processes, circulatory system
+processes, and cell motility and migration. They are all significant after
+FDR correction. They suggest differences in tissue composition and
+migration between carcinoma and normal tissue. Treat them as hypotheses
+about the biology, not as proof.
