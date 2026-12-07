@@ -11,9 +11,12 @@ Description: Imports RNA-seq counts and sample information, identifies
     to Excel. It also provides Gene Ontology and KEGG pathway enrichment
     analysis and plots.
 License: MIT + file LICENSE
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports:
+    clusterProfiler,
     edgeR,
-    openxlsx
+    enrichplot,
+    openxlsx,
+    org.Hs.eg.db
