@@ -1,0 +1,85 @@
+---
+title: "RNAEnrichR User Manual"
+author: "Sarah AL-Qerbi and Ravindu Liyanage"
+date: "2026-12-07"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Getting started
+
+This manual shows how to use RNAEnrichR to compare gene expression between colorectal carcinoma and normal tissue. We use E-MTAB-2523 as the example dataset.
+
+### What you need
+
+- A tab-separated counts file with gene identifiers in the first column and one count column per sample.
+- A tab-separated sample table with columns named `sample`, `individual` and `disease`. The sample IDs must appear in the same order as the sample columns in the counts file.
+
+Use `normal` and `carcinoma` as the labels in the `disease` column. Samples from the same patient should share the same `individual` ID. For example, `C13_N_FF` and `C13_T_FF` both have `C13` as their `individual` ID.
+
+The example dataset contains 18 samples from 12 patients. Six patients provided both carcinoma and normal tissue.
+
+## Import the data
+
+Open `RNAEnrichR.Rproj` in RStudio. Run the following code in the Console.
+When the first window opens, select the counts file. In the second window,
+select the sample table.
+
+```{r import-data, eval=FALSE}
+devtools::load_all()
+
+counts_file = file.choose()
+sample_file = file.choose()
+inputs = import_counts(counts_file, sample_file)
+
+nrow(inputs$counts)
+nrow(inputs$sample_table)
+```
+
+For E-MTAB-2523, you should see 19,351 gene rows and 18 sample rows.
+The function also checks that the sample IDs match the count columns in the same order.
+
+## Filter and normalize the counts
+
+Run the following code in the same R session. It removes genes with
+low expression and calculates one TMM normalization factor per sample.
+
+```{r filter-normalize, eval=FALSE}
+data_filter = filter_normalize(inputs$counts, inputs$sample_table)
+dim(data_filter$counts)
+```
+
+For this dataset, the output is `14133 18`: 14,133 genes and 18 samples.
+
+## Identify differentially expressed genes
+
+Compare carcinoma with normal tissue while accounting for the patient.
+Select genes with FDR below 0.05 and an absolute log2 fold change of at least 1.
+
+```{r differential-expression, eval=FALSE}
+results = run_differential_expression(
+  data_filter, inputs$sample_table,
+  fdr_cutoff = 0.05, logfc_cutoff = 1
+)
+
+nrow(results$DEGs)
+sum(results$DEGs$logFC > 0)
+sum(results$DEGs$logFC < 0)
+```
+
+For this dataset, 2,004 genes passed both cutoffs. Of these, 804 had
+higher expression in carcinoma and 1,200 had lower expression.
+
+## Export the results to Excel
+
+```{r export-results, eval=FALSE}
+export_results(results, "E-MTAB-2523_edgeR_results.xlsx")
+```
+
+The workbook is saved in the current working directory. Run `getwd()`
+to see the folder. The `DEGs` sheet contains the 2,004 selected genes.
+The `All_tested` sheet contains all 14,133 tested genes and provides
+the background gene list for enrichment analysis.
