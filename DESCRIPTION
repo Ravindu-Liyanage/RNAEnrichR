@@ -1,0 +1,19 @@
+Package: RNAEnrichR
+Title: Enrichment Analysis of RNA-Seq Data
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Sarah", "AL-Qerbi", role = "aut"),
+    person("Ravindu", "Liyanage", email = "a24ravli@student.his.se",
+           role = c("aut", "cre"))
+    )
+Description: Imports RNA-seq counts and sample information, identifies
+    differentially expressed genes using edgeR, and exports the results
+    to Excel. It also provides Gene Ontology and KEGG pathway enrichment
+    analysis and plots.
+License: MIT + file LICENSE
+Config/roxygen2/version: 8.1.1
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Imports:
+    edgeR,
+    openxlsx
