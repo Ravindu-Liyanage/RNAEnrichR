@@ -90,7 +90,14 @@ Test whether the DEGs are over-represented in Gene Ontology (GO) terms and
 KEGG pathways. Use all tested genes as the background, so that only genes
 that could have been detected are compared.
 
-```{r enrichment, eval=FALSE}
+```{r enrichment, eval=TRUE, message=FALSE, warning=FALSE}
+devtools::load_all()
+
+results = list(
+  DEGs       = openxlsx::read.xlsx("E-MTAB-2523_edgeR_results.xlsx", sheet = "DEGs"),
+  All_tested = openxlsx::read.xlsx("E-MTAB-2523_edgeR_results.xlsx", sheet = "All_tested")
+)
+
 res = run_enrichment(
   genes    = results$DEGs$Gene,
   universe = results$All_tested$Gene,
@@ -114,21 +121,34 @@ p-value is below `pvalue_cutoff`. KEGG needs an internet connection.
 Dot plot of the top GO terms. Dot size shows the number of DEGs in a term,
 and colour shows the adjusted p-value.
 
-```{r dotplot, eval=FALSE}
-enrichplot::dotplot(res$go, showCategory = 15)
+```{r dotplot, eval=TRUE, fig.width=9, fig.height=7}
+enrichplot::dotplot(res$go, showCategory = 15, label_format = 40) +
+  ggplot2::theme(axis.text.y = ggplot2::element_text(size = 8))
+```
+
+Dot plot of the top KEGG pathways. It reads the same way as the GO plot:
+dot size shows the number of DEGs in a pathway, and colour shows the
+adjusted p-value.
+
+```{r dotplot-kegg, eval=TRUE, fig.width=9, fig.height=7}
+enrichplot::dotplot(res$kegg, showCategory = 15, label_format = 40) +
+  ggplot2::theme(axis.text.y = ggplot2::element_text(size = 8))
 ```
 
 The gene-concept network shows which genes link the top terms.
 
-```{r cnetplot, eval=FALSE}
-enrichplot::cnetplot(res$go, showCategory = 5)
+```{r cnetplot, eval=TRUE, fig.width=10, fig.height=8}
+enrichplot::cnetplot(res$go, showCategory = 5, node_label_size = 3)
 ```
 
 The tree plot groups similar terms. It needs a term similarity matrix first.
 
-```{r treeplot, eval=FALSE}
+```{r treeplot, eval=TRUE, fig.width=14, fig.height=10, warning=FALSE, message=FALSE}
 res_sim = enrichplot::pairwise_termsim(res$go)
-enrichplot::treeplot(res_sim, showCategory = 20)
+enrichplot::treeplot(res_sim, showCategory = 20,
+                     fontsize_tiplab = 3, fontsize_cladelab = 3,
+                     tiplab_offset = 0.4, cladelab_offset = 2.5,
+                     hexpand = 0.6, label_format = 25)
 ```
 
 To save a plot, assign it to an object and use `ggplot2::ggsave()`:
