@@ -19,6 +19,5 @@ First release of RNAEnrichR, an R package for differential expression and enrich
 
 ## Package infrastructure
 
-* Added unit tests with testthat.
 * Added a small example dataset in `data/`.
 * Added an MIT license.
