@@ -2,7 +2,11 @@
 title: "RNAEnrichR User Manual"
 author: "Sarah AL-Qerbi and Ravindu Liyanage"
 date: "2026-12-07"
-output: html_document
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{RNAEnrichR User Manual}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r setup, include=FALSE}
@@ -91,11 +95,11 @@ KEGG pathways. Use all tested genes as the background, so that only genes
 that could have been detected are compared.
 
 ```{r enrichment, eval=TRUE, message=FALSE, warning=FALSE}
-devtools::load_all()
+library(RNAEnrichR)
 
 results = list(
-  DEGs       = openxlsx::read.xlsx("E-MTAB-2523_edgeR_results.xlsx", sheet = "DEGs"),
-  All_tested = openxlsx::read.xlsx("E-MTAB-2523_edgeR_results.xlsx", sheet = "All_tested")
+  DEGs       = openxlsx::read.xlsx("../E-MTAB-2523_edgeR_results.xlsx", sheet = "DEGs"),
+  All_tested = openxlsx::read.xlsx("../E-MTAB-2523_edgeR_results.xlsx", sheet = "All_tested")
 )
 
 res = run_enrichment(

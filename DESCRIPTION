@@ -17,6 +17,11 @@ Roxygen: list(markdown = TRUE)
 Imports:
     clusterProfiler,
     edgeR,
-    enrichplot,
     openxlsx,
     org.Hs.eg.db
+Suggests:
+    enrichplot,
+    ggplot2,
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
